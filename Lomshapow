@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Lomshapow - Site Officiel</title>
+  <style>
+    /* Fond global */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #000; 
+      color: #eee;
+      overflow-x: hidden; /* autorise le scroll vertical */
+    }
+
+    /* Canvas Matrix */
+    #matrix {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      background: black;
+    }
+
+    /* Header */
+    header {
+      background: rgba(10,10,10,0.8); 
+      color: #fff;
+      padding: 2rem; text-align: center;
+      box-shadow: 0 2px 5px rgba(255,255,255,0.1);
+      position: relative;
+      z-index: 1;
+    }
+    nav a {
+      margin: 0 15px; 
+      color: #0ff; 
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+    nav a:hover {
+      color: #fff;
+      text-shadow: 0 0 5px #0ff, 0 0 10px #0ff;
+    }
+
+    /* Sections */
+    section {
+      padding: 3rem 2rem; 
+      max-width: 800px; 
+      margin: auto;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      background: rgba(20,20,20,0.85); 
+      padding: 1rem; 
+      margin: 1rem 0;
+      border-radius: 10px; 
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    /* Titre principal glitch */
+    h1 {
+      font-size: 3rem;
+      color: #0ff;
+      position: relative;
+      animation: colorShift 4s infinite alternate;
+    }
+
+    /* Couleurs qui shift (néon) */
+    @keyframes colorShift {
+      0% { color: #0ff; text-shadow: 0 0 10px #0ff; }
+      50% { color: #f0f; text-shadow: 0 0 15px #f0f; }
+      100% { color: #ff0; text-shadow: 0 0 20px #ff0; }
+    }
+
+    /* Effet glitch */
+    .glitch {
+      position: relative;
+      display: inline-block;
+      animation: glitch-skew 1s infinite linear alternate-reverse;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+    }
+    .glitch::before {
+      animation: glitchTop 2s infinite;
+      color: #f0f;
+      clip: rect(0, 900px, 0, 0);
+    }
+    .glitch::after {
+      animation: glitchBottom 3s infinite;
+      color: #0ff;
+      clip: rect(0, 900px, 0, 0);
+    }
+    @keyframes glitchTop {
+      0% { clip: rect(0, 9999px, 0, 0); }
+      20% { clip: rect(0, 9999px, 80px, 0); transform: translate(-5px, -5px); }
+      40% { clip: rect(0, 9999px, 0, 0); transform: translate(5px, 5px); }
+      100% { clip: rect(0, 9999px, 0, 0); }
+    }
+    @keyframes glitchBottom {
+      0% { clip: rect(0, 9999px, 0, 0); }
+      30% { clip: rect(30px, 9999px, 100px, 0); transform: translate(5px, -5px); }
+      60% { clip: rect(10px, 9999px, 60px, 0); transform: translate(-5px, 5px); }
+      100% { clip: rect(0, 9999px, 0, 0); }
+    }
+    @keyframes glitch-skew {
+      0% { transform: skew(0deg); }
+      100% { transform: skew(5deg); }
+    }
+
+    /* Sous-titres néon */
+    h2 {
+      font-size: 2rem;
+      animation: colorShift 6s infinite alternate;
+    }
+  </style>
+</head>
+<body>
+  <!-- Fond Matrix -->
+  <canvas id="matrix"></canvas>
+
+  <!-- Header -->
+  <header>
+    <h1 class="glitch" data-text="Lomshapow">Lomshapow</h1>
+    <nav>
+      <a href="#accueil">Accueil</a>
+      <a href="#projets">Projets</a>
+      <a href="#videos">Vidéos</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Sections -->
+  <section id="accueil">
+    <h2>Bienvenue 👋</h2>
+    <p>Je suis <strong>Lomshapow</strong>, développeur et créateur de jeux.</p>
+  </section>
+
+  <section id="projets">
+    <h2>Mes Projets 🎮</h2>
+    <div class="card">Projet 1 - Jeu mobile (à venir)</div>
+    <div class="card">Projet 2 - Application web (en cours)</div>
+  </section>
+
+  <section id="videos">
+    <h2>Mes Vidéos 🎥</h2>
+    <p>
+      Découvre ma chaîne YouTube : 
+      <a href="https://www.youtube.com/@Lomshapow" target="_blank">Chaîne YouTube de Lomshapow</a>
+    </p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact 📩</h2>
+    <p>
+      📧 Tu peux m'écrire directement à : 
+      <a href="mailto:redarrow.atman@gmail.com">redarrow.atman@gmail.com</a>
+    </p>
+    <p>
+      💬 Rejoins ma communauté sur Discord : 
+      <a href="https://discord.gg/P8u9yZVd" target="_blank">Mon serveur Discord</a>
+    </p>
+  </section>
+
+  <!-- Script Matrix -->
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const letters = "01";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+
+    const drops = [];
+    for (let x = 0; x < columns; x++) drops[x] = 1;
+
+    function draw() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#0f0"; 
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 33);
+
+    // Resize responsive
+    window.addEventListener("resize", () => {
+      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth;
+    });
+  </script>
+</body>
+</html>
